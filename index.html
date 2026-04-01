@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Contratos - IJK MOBILE NETWORK S.A.C.</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- html2pdf.js para exportar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        #preview-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 25mm 25mm 30mm;
+            box-sizing: border-box;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            color: black;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <nav class="bg-blue-800 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Generador de Contratos - IJK MOBILE NETWORK S.A.C.</h1>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 flex flex-col lg:flex-row gap-6">
+
+        <!-- PANEL IZQUIERDO -->
+        <div class="w-full lg:w-1/3 flex flex-col gap-6">
+            <div class="bg-white p-5 rounded-lg shadow-md">
+                <h2 class="text-lg font-bold mb-4 border-b pb-2 text-gray-700">1. Configurar Contrato</h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Seleccionar Trabajador</label>
+                        <select id="worker-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">-- Seleccione un trabajador --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                            <input type="text" id="c-nombre" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">DNI</label>
+                            <input type="text" id="c-dni" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">Dirección</label>
+                            <input type="text" id="c-direccion" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Tipo de Contrato</label>
+                        <select id="contract-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 text-sm">
+                            <option value="promotor">Promotor de Ventas</option>
+                            <option value="supervisor">Supervisor de Ventas</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Sueldo Base (S/)</label>
+                            <input type="text" id="c-sueldo" value="1,130.00" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Lugar de Firma</label>
+                            <input type="text" id="c-lugar" value="Pisco" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Fecha de Inicio</label>
+                            <input type="date" id="c-inicio" onchange="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Fecha de Fin</label>
+                            <input type="date" id="c-fin" onchange="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="bg-gray-50 p-3 rounded border">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" id="c-incluir-comodato" checked class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+                            <span class="text-sm font-bold text-gray-800">Incluir Comodato de Biométrico</span>
+                        </label>
+
+                        <div id="biometric-fields" class="grid grid-cols-2 gap-2 mt-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cód. Biométrico</label>
+                                <input type="text" id="c-cod-biometrico" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Valor Equipo (S/)</label>
+                                <input type="text" id="c-valor-equipo" value="457.00" oninput="updatePreview()" class="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTONES DE EXPORTACIÓN -->
+                    <div class="flex flex-col gap-2 pt-2">
+                        <button onclick="generateWord()" class="w-full bg-blue-600 text-white py-3 px-4 rounded hover:bg-blue-700 font-bold shadow transition text-base flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Exportar a Word
+                        </button>
+                        <button onclick="generatePDF()" class="w-full bg-red-600 text-white py-3 px-4 rounded hover:bg-red-700 font-bold shadow transition text-base flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            Exportar a PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO (Vista Previa) -->
+        <div class="w-full lg:w-2/3 overflow-auto bg-gray-200 p-4 rounded-lg flex justify-center border border-gray-300">
+            <div id="preview-container" class="shrink-0"></div>
+        </div>
+    </div>
+
+    <script>
+        const defaultWorkers = [
+            { nombre: "BRIGITH STEFANIA GUZMAN CAVERO", dni: "70144802", biometrico: "2538I016728", direccion: "ASENT. H. LOS LIBERTADORES MZ.B LT. 8" },
+            { nombre: "CARLOS ATILIO MATEO COMINA", dni: "48923848", biometrico: "2538I016718", direccion: "CALLE SAN JOSE 222" },
+            { nombre: "CLAUDIA ALESSANDRA CORNEJO TORRES", dni: "70994508", biometrico: "2538I016731", direccion: "CALLE SAN FRANCISCO 210 - SAN MIGUEL" },
+            { nombre: "DUSTIN ALEXANDER HERNANDEZ ADVINCULA", dni: "76404404", biometrico: "2538I016726", direccion: "CALLE CONCORDIA 114" },
+            { nombre: "JIMMY ALDAIR TIPIANI PEREZ", dni: "75610031", biometrico: "2538I016705", direccion: "CALLE JAZMINES 708" },
+            { nombre: "LUCIA NATALY CASTAÑEDA ZURITA", dni: "74278266", biometrico: "2538I016727", direccion: "CALLE PEDEMONTE 898" },
+            { nombre: "MARLENY FLORES PILLPE", dni: "60389564", biometrico: "2538I016718", direccion: "CALLE 2 MZ. K LT. 16 ASENT. H. VISTA AL VALLE" },
+            { nombre: "MELISSA ASTRIT ALFARO ALVAREZ", dni: "41498553", biometrico: "2538I016729", direccion: "URB RENACER MZ. 90 LT. 14-94" },
+            { nombre: "KAREN JERALDINE ZURITA ANGULO", dni: "73599455", biometrico: "2538I016704", direccion: "CALLE INDEPENDENCIA 532-B" }
+        ];
+
+        let workers = [];
+
+        function setDefaultDates() {
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+            const format = (date) => {
+                const d = String(date.getDate()).padStart(2, '0');
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const y = date.getFullYear();
+                return `${y}-${m}-${d}`;
+            };
+
+            document.getElementById('c-inicio').value = format(firstDay);
+            document.getElementById('c-fin').value = format(lastDay);
+        }
+
+        function initData() {
+            const stored = localStorage.getItem('ijk_workers_v2');
+            if (stored) {
+                workers = JSON.parse(stored);
+            } else {
+                workers = defaultWorkers;
+                localStorage.setItem('ijk_workers_v2', JSON.stringify(workers));
+            }
+            populateDropdown();
+            setDefaultDates(); 
+        }
+
+        // PLANTILLAS OPTIMIZADAS (Se usan párrafos con estilos en línea directos para compatibilidad absoluta)
+        const TEMPLATE_PROMOTOR = `
+<p style="text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 12pt; margin-top: 0;">CONTRATO DE TRABAJO SUJETO A MODALIDAD POR INCREMENTO DE ACTIVIDAD</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">Conste por el presente documento el Contrato de Trabajo sujeto a la modalidad de "Incremento de Actividad", al amparo del Texto Único Ordenado del Decreto Legislativo N° 728 y la Ley de la Micro y Pequeña Empresa (REMYPE), que celebran:</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">De una parte, IJK MOBILE NETWORK S.A.C., con RUC N° 20611071605, inscrita en el Registro Nacional de la Micro y Pequeña Empresa (REMYPE) como MICROEMPRESA, con domicilio legal en la ciudad de Pisco, debidamente representada por su Gerente General, el Sr. Juan Carlos Lopez Ramos, a quien en adelante se denominará "EL EMPLEADOR";</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">Y de la otra parte, {{NOMBRE_TRABAJADOR}}, identificado(a) con DNI N° {{DNI}}, con domicilio en {{DIRECCION}}, a quien en adelante se denominará "EL TRABAJADOR"; en los términos y condiciones siguientes:</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>PRIMERA: ANTECEDENTES Y JUSTIFICACIÓN</strong><br>EL EMPLEADOR es un Distribuidor Autorizado de telecomunicaciones (Claro), que ha experimentado un incremento sustancial en sus metas comerciales y en la expansión de cobertura de redes de Fibra Óptica (FTTH) en la provincia de Pisco (Bloque Geográfico C), lo cual genera una necesidad temporal de contratar mayor personal de campo para cubrir la demanda del mercado.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>SEGUNDA: OBJETO Y CARGO</strong><br>EL EMPLEADOR contrata los servicios personales de EL TRABAJADOR para desempeñar el cargo de PROMOTOR DE VENTAS, realizando funciones de prospección, barrido de zonas, cierre de ventas e ingreso de solicitudes de servicios fijos (Internet, Telefonía, TV).</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>TERCERA: JORNADA LABORAL</strong><br>EL TRABAJADOR cumplirá una jornada máxima legal de 48 horas semanales. El horario, las rutas y las zonas de trabajo (Pisco y alrededores) serán asignadas por EL EMPLEADOR según las necesidades operativas de la semana.</p>
+<p style="text-align: justify; margin-bottom: 6px; line-height: 1.5; margin-top: 0;"><strong>CUARTA: REMUNERACIÓN Y POLÍTICA DE PAGOS</strong><br>Las partes acuerdan que la remuneración es mixta y se regirá por el siguiente cronograma:</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">4.1. Remuneración Básica (Sueldo Fijo): EL TRABAJADOR percibirá un sueldo básico mensual de S/ {{SUELDO}}. Se abonará el último día calendario del mes trabajado.</p>
+<p style="text-align: justify; margin-bottom: 12px; margin-top: 0; padding-left: 20px; line-height: 1.5;">4.2. Comisiones Variables: Corresponde al incentivo por producción de ventas que hayan alcanzado el estado de "INSTALADA" y "ACTIVA" en el sistema de Claro. Se abonarán el día 15 del mes siguiente al cierre de la producción, según la Tabla de Comisiones vigente.</p>
+<p style="text-align: justify; margin-bottom: 6px; line-height: 1.5; margin-top: 0;"><strong>QUINTA: OBLIGACIONES ESPECÍFICAS Y REGLAS DE NEGOCIO</strong><br>Para garantizar la comisionabilidad de las ventas, EL TRABAJADOR se obliga a:</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Biometría Obligatoria: Toda venta debe realizarse con validación biométrica ("USRBIOMOVI").</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Prohibición de Ventas Recicladas: No se comisionarán domicilios con bajas menores a sesenta (60) días.</p>
+<p style="text-align: justify; margin-bottom: 12px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Veracidad: La simulación de ventas o fraude es causal de despido inmediato y denuncia penal.</p>
+<p style="text-align: justify; margin-bottom: 6px; line-height: 1.5; margin-top: 0;"><strong>SEXTA: RÉGIMEN LABORAL DE LA MICROEMPRESA (REMYPE)</strong><br>EL TRABAJADOR reconoce que la empresa es una MICROEMPRESA y gozará de:</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Vacaciones: 15 días calendario por año.</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Seguridad Social: Afiliación a EsSalud o SIS Microempresa.</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Pensiones: Afiliación a ONP o AFP.</p>
+<p style="text-align: justify; margin-bottom: 12px; margin-top: 0; padding-left: 20px; line-height: 1.5;">- Exclusiones: No corresponde el pago de CTS ni Gratificaciones, de acuerdo a la Ley MYPE.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>SÉPTIMA: PERIODO DE PRUEBA</strong><br>EL TRABAJADOR estará sujeto a un periodo de prueba de uno (01) mes, evaluándose su idoneidad y resultados.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>OCTAVA: PLAZO Y VIGENCIA</strong><br>El presente contrato tiene una duración determinada, iniciando el día {{FECHA_INICIO}} y concluyendo el día {{FECHA_FIN}}.</p>
+`;
+
+        const TEMPLATE_SUPERVISOR = `
+<p style="text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 12pt; margin-top: 0;">CONTRATO DE TRABAJO SUJETO A MODALIDAD POR INCREMENTO DE ACTIVIDAD<br>(PERSONAL DE SUPERVISIÓN/CONFIANZA)</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">Conste por el presente documento el Contrato de Trabajo sujeto a la modalidad de "Incremento de Actividad", al amparo del Texto Único Ordenado del Decreto Legislativo N° 728 y la Ley de la Micro y Pequeña Empresa (REMYPE), que celebran:</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">De una parte, IJK MOBILE NETWORK S.A.C., con RUC N° 20611071605, inscrita en el Registro Nacional de la Micro y Pequeña Empresa (REMYPE) como MICROEMPRESA, con domicilio legal en la ciudad de Pisco, debidamente representada por su Gerente General, el Sr. Juan Carlos Lopez Ramos, a quien en adelante se denominará "EL EMPLEADOR";</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;">Y de la otra parte, {{NOMBRE_TRABAJADOR}}, identificado(a) con DNI N° {{DNI}}, con domicilio en {{DIRECCION}}, a quien en adelante se denominará "EL TRABAJADOR"; en los términos y condiciones siguientes:</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>PRIMERA: ANTECEDENTES Y JUSTIFICACIÓN</strong><br>EL EMPLEADOR es un Distribuidor Autorizado de telecomunicaciones (Claro), que ha experimentado un incremento sustancial en sus metas comerciales y en la expansión de cobertura de redes de Fibra Óptica (FTTH) en la provincia de Pisco (Bloque Geográfico C), lo cual genera una necesidad temporal de contratar personal de dirección y campo para cubrir la demanda del mercado.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>SEGUNDA: OBJETO Y CARGO</strong><br>EL EMPLEADOR contrata los servicios personales de EL TRABAJADOR para desempeñar el cargo de SUPERVISOR DE VENTAS (CAMPO). Sus funciones principales no se limitan a la venta directa, sino que incluyen: Dirigir, monitorear y capacitar al equipo de vendedores asignado; Asegurar el cumplimiento de la meta grupal de ventas instaladas; Auditar la calidad de las ventas del equipo; Detectar y prevenir prácticas fraudulentas.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>TERCERA: JORNADA LABORAL</strong><br>EL TRABAJADOR cumplirá una jornada máxima legal de 48 horas semanales. El horario, las rutas y las zonas de trabajo (Pisco y alrededores) serán asignadas por EL EMPLEADOR según las necesidades operativas de la semana.</p>
+<p style="text-align: justify; margin-bottom: 6px; line-height: 1.5; margin-top: 0;"><strong>CUARTA: REMUNERACIÓN Y POLÍTICA DE PAGOS</strong><br>Las partes acuerdan que la remuneración es mixta y se regirá por el siguiente cronograma estricto e inamovible:</p>
+<p style="text-align: justify; margin-bottom: 6px; margin-top: 0; padding-left: 20px; line-height: 1.5;">4.1. Remuneración Básica (Sueldo Fijo): EL TRABAJADOR percibirá un sueldo básico mensual de S/ {{SUELDO}}. Oportunidad de Pago: Este concepto será abonado el último día calendario del mes trabajado.</p>
+<p style="text-align: justify; margin-bottom: 12px; margin-top: 0; padding-left: 20px; line-height: 1.5;">4.2. Comisión por Productividad Grupal (Override): Incentivo variable calculado sobre el volumen de ventas generadas por su equipo a cargo al cierre del mes anterior. Se abonarán el día 15 del mes siguiente al cierre de la producción.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>QUINTA: OBLIGACIONES ESPECÍFICAS DE CONTROL Y FISCALIZACIÓN</strong><br>EL TRABAJADOR asume la responsabilidad de filtrar la calidad de las ventas de su equipo, obligándose a detectar fraude, garantizar biometría del equipo y verificar registros de predios correctos. La omisión será considerada falta grave.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>SEXTA: RÉGIMEN LABORAL DE LA MICROEMPRESA (REMYPE)</strong><br>Las partes dejan constancia expresa que EL EMPLEADOR se encuentra inscrito en el Registro Nacional de la Micro y Pequeña Empresa (REMYPE) bajo la categoría de MICROEMPRESA. Gozará de: Vacaciones de 15 días, EsSalud/SIS, ONP/AFP. Exclusiones: NO corresponde el pago de CTS ni Gratificaciones.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>SÉPTIMA: PERIODO DE PRUEBA</strong><br>EL TRABAJADOR estará sujeto a un periodo de prueba de uno (01) mes, contado a partir del inicio de la relación laboral.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>OCTAVA: PLAZO Y VIGENCIA</strong><br>El presente contrato tiene una duración determinada, iniciando el día {{FECHA_INICIO}} y concluyendo el día {{FECHA_FIN}}.</p>
+`;
+
+        const TEMPLATE_COMODATO = `
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>NOVENA: COMODATO DE EQUIPO BIOMÉTRICO</strong><br>EL EMPLEADOR entrega en calidad de comodato (préstamo de uso gratuito) a EL TRABAJADOR, y este último recibe a su entera satisfacción, un (01) Lector Biométrico Dactilar, asignado bajo el código interno {{CODIGO_BIOMETRICO}} (en adelante "EL EQUIPO"). El propósito único y exclusivo de la entrega de EL EQUIPO es facilitar y permitir el cumplimiento de sus funciones laborales (validación de identidad de clientes "USRBIOMOVI").</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>DÉCIMA: VALORACIÓN DEL EQUIPO</strong><br>Ambas partes declaran expresamente y reconocen que el valor comercial actual de EL EQUIPO entregado en comodato asciende a la suma de S/ {{VALOR_EQUIPO}}.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>UNDÉCIMA: OBLIGACIONES Y RESPONSABILIDAD SOBRE EL EQUIPO</strong><br>EL TRABAJADOR asume la responsabilidad total sobre EL EQUIPO, obligándose a cuidarlo y no cederlo a terceros. En caso de pérdida, robo, hurto, destrucción o deterioro que no corresponda al desgaste normal, EL TRABAJADOR asume la responsabilidad económica total y autoriza expresamente a EL EMPLEADOR a descontar de su remuneración o liquidación el importe de S/ {{VALOR_EQUIPO}}.</p>
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 0;"><strong>DUODÉCIMA: DEVOLUCIÓN DEL EQUIPO</strong><br>EL TRABAJADOR se obliga a devolver EL EQUIPO de manera inmediata al finalizar el contrato o al simple requerimiento de EL EMPLEADOR, en las mismas condiciones en que lo recibió.</p>
+`;
+
+        const TEMPLATE_FIRMAS = `
+<p style="text-align: justify; margin-bottom: 12px; line-height: 1.5; margin-top: 20px;">Leído el presente contrato y estando ambas partes de acuerdo con todas sus cláusulas, lo firman por duplicado en señal de plena conformidad.<br>
+Firmado en la ciudad de {{LUGAR_FIRMA}}, el {{FECHA_FIRMA}}.</p>
+
+<!-- Implementación en formato tabla con estilos en línea nativos -->
+<table style="width: 100%; margin-top: 80px; text-align: center; border: none; font-size: 10pt; page-break-inside: avoid;" border="0" cellpadding="0" cellspacing="0">
+    <tr>
+        <td style="width: 50%; vertical-align: top; padding: 0 20px;">
+            <hr style="border: 0; border-top: 1px solid black; margin: 0 auto 5px auto; width: 80%;">
+            <strong>IJK MOBILE NETWORK S.A.C.</strong><br>
+            RUC: 20611071605<br>
+            Juan Carlos Lopez Ramos<br>
+            Gerente General
+        </td>
+        <td style="width: 50%; vertical-align: top; padding: 0 20px;">
+            <hr style="border: 0; border-top: 1px solid black; margin: 0 auto 5px auto; width: 80%;">
+            <strong>EL TRABAJADOR</strong><br>
+            DNI: {{DNI}}<br>
+            {{NOMBRE_TRABAJADOR}}<br>
+            {{CARGO}}
+        </td>
+    </tr>
+</table>
+`;
+
+        function populateDropdown() {
+            const select = document.getElementById('worker-select');
+            select.innerHTML = '<option value="">-- Seleccione un trabajador --</option>';
+
+            workers.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+            workers.forEach((w, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = w.nombre;
+                select.appendChild(opt);
+            });
+        }
+
+        function getFormattedDate(dateString) {
+            if (!dateString) return "____/____/____";
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function toTitleCase(str) {
+            if (!str) return "";
+            return str.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        document.getElementById('worker-select').addEventListener('change', function (e) {
+            const index = e.target.value;
+            if (index !== "") {
+                const w = workers[index];
+                document.getElementById('c-nombre').value = w.nombre;
+                document.getElementById('c-dni').value = w.dni;
+                document.getElementById('c-direccion').value = w.direccion;
+                document.getElementById('c-cod-biometrico').value = w.biometrico;
+                updatePreview();
+            }
+        });
+
+        document.getElementById('contract-type').addEventListener('change', function (e) {
+            const val = e.target.value;
+            document.getElementById('c-sueldo').value = (val === 'promotor') ? "1,130.00" : "1,650.00";
+            updatePreview();
+        });
+
+        document.getElementById('c-incluir-comodato').addEventListener('change', function (e) {
+            const biometricFields = document.getElementById('biometric-fields');
+            biometricFields.classList.toggle('hidden', !e.target.checked);
+            updatePreview();
+        });
+
+        function replaceVariable(template, key, rawValue) {
+            const value = rawValue && String(rawValue).trim() ? escapeHtml(String(rawValue).trim()) : "_________________";
+            const highlightedValue = `<span style="background-color: yellow; font-weight: bold;">${value}</span>`;
+            return template.split(`{{${key}}}`).join(highlightedValue);
+        }
+
+        function updatePreview() {
+            const workerNameFormatted = toTitleCase(document.getElementById('c-nombre').value);
+            const type = document.getElementById('contract-type').value;
+
+            const cargoStr = type === 'promotor' ? 'Promotor de Ventas' : 'Supervisor de Ventas';
+
+            const data = {
+                NOMBRE_TRABAJADOR: workerNameFormatted,
+                DNI: document.getElementById('c-dni').value,
+                DIRECCION: document.getElementById('c-direccion').value,
+                SUELDO: document.getElementById('c-sueldo').value,
+                FECHA_INICIO: getFormattedDate(document.getElementById('c-inicio').value),
+                FECHA_FIN: getFormattedDate(document.getElementById('c-fin').value),
+                FECHA_FIRMA: getFormattedDate(document.getElementById('c-inicio').value),
+                LUGAR_FIRMA: document.getElementById('c-lugar').value,
+                CODIGO_BIOMETRICO: document.getElementById('c-cod-biometrico').value,
+                VALOR_EQUIPO: document.getElementById('c-valor-equipo').value,
+                CARGO: cargoStr
+            };
+
+            const includeComodato = document.getElementById('c-incluir-comodato').checked;
+
+            let htmlDoc = type === 'promotor' ? TEMPLATE_PROMOTOR : TEMPLATE_SUPERVISOR;
+
+            if (includeComodato) {
+                htmlDoc += TEMPLATE_COMODATO;
+            }
+
+            htmlDoc += TEMPLATE_FIRMAS;
+
+            for (const [key, value] of Object.entries(data)) {
+                htmlDoc = replaceVariable(htmlDoc, key, value);
+            }
+
+            document.getElementById('preview-container').innerHTML = htmlDoc;
+        }
+
+        // --- EXPORTAR A WORD (.doc) ---
+        function generateWord() {
+            updatePreview(); 
+            
+            const workerName = document.getElementById('c-nombre').value || 'Trabajador';
+            const rawDate = document.getElementById('c-inicio').value || 'SinFecha'; 
+            const safeName = workerName.replace(/\s+/g, '_');
+            const filename = `Contrato_${safeName}_${rawDate}.doc`;
+
+            const element = document.getElementById('preview-container').cloneNode(true);
+            const content = element.innerHTML;
+            
+            const preHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Contrato Laboral</title>
+                    <style>
+                        @page {
+                            margin: 2.5cm 2.5cm 2.5cm 3.0cm;
+                            mso-page-orientation: portrait;
+                        }
+                        body {
+                            font-family: 'Times New Roman', Times, serif;
+                            font-size: 12pt;
+                        }
+                    </style>
+                </head>
+                <body>
+            `;
+            
+            const postHtml = "</body></html>";
+            const fullHtml = preHtml + content + postHtml;
+
+            const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = filename;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- EXPORTAR A PDF (Solución Definitiva) ---
+        function generatePDF() {
+            updatePreview();
+
+            const workerName = document.getElementById('c-nombre').value || 'Trabajador';
+            const rawDate = document.getElementById('c-inicio').value || 'SinFecha'; 
+            const safeName = workerName.replace(/\s+/g, '_');
+            const filename = `Contrato_${safeName}_${rawDate}.pdf`;
+            
+            // Guardamos tu posición de scroll actual
+            const currentScrollY = window.scrollY;
+            
+            // 1. Forzamos la ventana hasta el tope (0,0) rapidísimo. 
+            // Esto MATA el bug del desfase vertical de html2canvas.
+            window.scrollTo(0, 0);
+
+            const element = document.getElementById('preview-container');
+            const originalCssText = element.style.cssText;
+
+            // 2. Aplicamos un padding-right de seguridad (2mm) Y forzamos border-box
+            // para que el texto haga el salto de línea ANTES del borde crítico de la "foto".
+            element.style.cssText += `
+                width: 155mm !important;
+                max-width: 155mm !important;
+                padding: 0 2mm 0 0 !important; /* ZONA SEGURA DERECHA */
+                box-sizing: border-box !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: white !important;
+                overflow: hidden !important;
+            `;
+
+            // Protege los párrafos y firmas de cortarse por la mitad en saltos de página
+            const blocks = element.querySelectorAll('p, table');
+            blocks.forEach(block => {
+                block.style.pageBreakInside = 'avoid';
+            });
+
+            // Opciones de exportación
+            const opt = {
+                margin: [25, 30, 25, 25], 
+                filename: filename,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    scrollY: 0,
+                    y: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            // Damos 50ms al navegador para redibujar antes de disparar la fotografía.
+            setTimeout(() => {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    // Restauramos la vista y tu scroll original
+                    element.style.cssText = originalCssText;
+                    blocks.forEach(block => block.style.pageBreakInside = '');
+                    window.scrollTo(0, currentScrollY);
+                }).catch(error => {
+                    console.error("Error al generar el PDF:", error);
+                    element.style.cssText = originalCssText;
+                    blocks.forEach(block => block.style.pageBreakInside = '');
+                    window.scrollTo(0, currentScrollY);
+                });
+            }, 50);
+        }
+
+        initData();
+        updatePreview();
+    </script>
+</body>
+</html>
